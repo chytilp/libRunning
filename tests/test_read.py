@@ -1,6 +1,7 @@
 from pathlib import Path
 from typing import Any
 
+from libRunning.core.data_reader import DataReader
 from libRunning.core.data_wrapper import DataWrapper, TrainingWrapper
 from libRunning.core.read import read, read_data
 
@@ -60,27 +61,19 @@ def test_read_training_with_interval() -> None:
 
 def test_read_v2_format() -> None:
     data: dict[str, Any] = {"trainings": {}}
-    data: DataWrapper = read_data(data, ["./tests/data/tich.json"])
-    assert len(data.trainings()) == 1
-    assert data.trainings()[0] == "2026-02-14"
+    data: dict[str, Any] = read_data(data, ["./tests/data/tich.json"])
+    reader = DataReader(data)
+    assert reader.get_trainings() == ["2026-02-14"]
     date = "2026-02-14"
     sections = [f"{idx}.km" for idx in range(1, 12)]
-    training: TrainingWrapper | None = data.get_training(date)
-    assert training is not None
-    assert training.date == date
-    assert training.has_path("time")
-    assert training.has_path("tf")
-    assert not training.has_path("xy")
-    assert training.paths() == ["tf", "time"]
-    assert training.sections("time") == sections
-    assert training.section_obj("time", "1.km")["value"] == 270
-    assert training.section_obj( "time", "11.km")["value"] == 420
-    assert training.sections("tf") == sections
-    assert training.section_obj("tf", "1.km")["value"] == 100
-    assert training.section_obj("tf", "11.km")["value"] == 150
-    assert training.constants() == ["tf_max", "tf_avg"]
-    assert training.constant_obj()["tf_max"] == 155
-    assert training.note() == "mokry snih"
-    assert training.aggregations("time") == []
-    assert training.aggregations("tf") == []
-    assert training.aggregation_obj("time", "total") is None
+    assert reader.get_paths(date) == ["time", "tf"]
+    assert reader.get_sections(date, "time") == sections
+    assert reader.get_section_node(date, "time", "1.km")["value"] == 270
+    assert reader.get_section_node(date, "time", "11.km")["value"] == 420
+    assert reader.get_sections(date, "tf") == sections
+    assert reader.get_section_node(date, "tf", "1.km")["value"] == 100
+    assert reader.get_section_node(date, "tf", "11.km")["value"] == 150
+    assert reader.get_note(date) == "mokry snih"
+    assert reader.get_aggregations(date, "time") == []
+    assert reader.get_aggregations(date,"tf") == []
+    assert reader.get_aggregation_node(date, "time", "total") == {}

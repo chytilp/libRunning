@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from libRunning.core.functions3 import calculate_aggregations
+from libRunning.core.functions import calculate_aggregations
 from libRunning.core.index import read_index
 from libRunning.model.aggregation_desc import AggregationDesc
 from libRunning.model.printing import RouteModel

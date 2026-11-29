@@ -14,7 +14,7 @@ from libRunning.core.data_module import data as original_data
 
 from libRunning.utils.time import to_sec
 
-def read_data(data: dict[str, Any], files: list[str], from_: str = "", to_: str = "") -> DataWrapper:
+def read_data(data: dict[str, Any], files: list[str], from_: str = "", to_: str = "") -> dict[str, Any]:
     new_data: dict[str, Any] = copy(data)
     dt_from: datetime | None = try_parse_date(from_)
     dt_to: datetime | None = try_parse_date(to_)
@@ -33,7 +33,8 @@ def read_data(data: dict[str, Any], files: list[str], from_: str = "", to_: str 
             continue
 
         if dt_from <= train_dt <= dt_to:
-            has: dict = {"time": "time" in values.keys(), "tf": "tf" in values.keys()}
+            has: dict = {"time": "time" in values.keys(), "tf": "tf" in values.keys(),
+                         "tf-level": "tf-level" in values.keys()}
 
             known_paths = ["time", "tf", "tf-level"]
             has_constants = "constants" in values.keys()
@@ -60,7 +61,7 @@ def read_data(data: dict[str, Any], files: list[str], from_: str = "", to_: str 
             if has_constants:
                 trainings[training_key]["constants"] = values["constants"]
 
-    return DataWrapper(new_data)
+    return new_data
 
 
 def read(data: dict[str, Any], files: list[str], from_: str = "", to_: str = "") -> dict[str, Any]:
