@@ -1,6 +1,6 @@
 import pytest
 
-from libRunning.core.functions3 import sort_section, get_sorted_values
+from libRunning.core.functions3 import sort_section, get_sorted_values, sort_aggregation
 from libRunning.core.data_reader import DataReader
 from libRunning.model.aggregation_desc import SortDefinition
 from libRunning.model.index_data import ItemDesc
@@ -11,6 +11,17 @@ data = {
                 "time": {
                     "sections": {
                         "1.km": {"value": 100}
+                    },
+                    "aggregations": {
+                        "total": {"value": 600}
+                    }
+                },
+                "tf": {
+                    "sections": {
+                        "1.km": {"value": 120}
+                    },
+                    "aggregations": {
+                        "avg": {"value": 135}
                     }
                 }
             },
@@ -18,6 +29,17 @@ data = {
                 "time": {
                     "sections": {
                         "1.km": {"value": 200}
+                    },
+                    "aggregations": {
+                        "total": {"value": 550}
+                    }
+                },
+                "tf": {
+                    "sections": {
+                        "1.km": {"value": 140}
+                    },
+                    "aggregations": {
+                        "avg": {"value": 139}
                     }
                 }
             },
@@ -25,6 +47,17 @@ data = {
                 "time": {
                     "sections": {
                         "1.km": {"value": 150}
+                    },
+                    "aggregations": {
+                        "total": {"value": 575}
+                    }
+                },
+                "tf": {
+                    "sections": {
+                        "1.km": {"value": 130}
+                    },
+                    "aggregations": {
+                        "avg": {"value": 141}
                     }
                 }
             },
@@ -32,38 +65,22 @@ data = {
                 "time": {
                     "sections": {
                         "1.km": {"value": 190}
+                    },
+                    "aggregations": {
+                        "total": {"value": 590}
+                    }
+                },
+                "tf": {
+                    "sections": {
+                        "1.km": {"value": 150}
+                    },
+                    "aggregations": {
+                        "avg": {"value": 140}
                     }
                 }
             },
         }
     }
-
-
-def test_sort_section() -> None:
-    section_desc = ItemDesc(
-        name="1.km",
-        path="time",
-        sort_definition=SortDefinition.LESS_IS_BEST,
-        time_convertible=True,
-    )
-    new_data = sort_section(data, section_desc)
-    reader = DataReader(new_data)
-    expected_01_01 = {"value": 100, "order": 1, "grade": 1, "lost": 0, "time_convertible": True,
-                      "sort_def": SortDefinition.LESS_IS_BEST}
-    assert reader.get_time_section_node("2026-01-01", "1.km") == expected_01_01
-
-    expected_02_02 = {"value": 200, "order": 4, "grade": 5, "lost": 100, "time_convertible": True,
-                      "sort_def": SortDefinition.LESS_IS_BEST}
-    assert reader.get_time_section_node("2026-02-02", "1.km") == expected_02_02
-
-    expected_03_03 = {"value": 150, "order": 2, "grade": 3, "lost": 50, "time_convertible": True,
-                      "sort_def": SortDefinition.LESS_IS_BEST}
-    assert reader.get_time_section_node("2026-03-03", "1.km") == expected_03_03
-
-    expected_04_04 = {"value": 190, "order": 3, "grade": 5, "lost": 90, "time_convertible": True,
-                      "sort_def": SortDefinition.LESS_IS_BEST}
-    assert reader.get_time_section_node("2026-04-04", "1.km") == expected_04_04
-
 
 @pytest.mark.parametrize(
     "section_desc, expected_ok, expected_data",
@@ -83,9 +100,81 @@ def test_sort_section() -> None:
             False,
             []
         ),
+        (
+            ItemDesc(name="1.km", path="tf", sort_definition=SortDefinition.LESS_IS_BEST, time_convertible=False),
+            True,
+            [("2026-01-01", 120), ("2026-03-03", 130), ("2026-02-02", 140), ("2026-04-04", 150)]
+        ),
     )
 )
 def test_get_sorted_values(section_desc: ItemDesc, expected_ok: bool, expected_data: list[tuple[str, int]]) -> None:
     ok, sorted_data = get_sorted_values(data, "sections", section_desc)
     assert ok == expected_ok
     assert sorted_data == expected_data
+
+
+@pytest.mark.parametrize(
+    "section_desc, expected",
+    (
+        (ItemDesc(name="1.km", path="time", sort_definition=SortDefinition.LESS_IS_BEST, time_convertible=True),
+         {"2026-01-01": {"value": 100, "order": 1, "grade": 1, "lost": 0, "time_convertible": True,
+                         "sort_def": SortDefinition.LESS_IS_BEST},
+          "2026-02-02": {"value": 200, "order": 4, "grade": 5, "lost": 100, "time_convertible": True,
+                         "sort_def": SortDefinition.LESS_IS_BEST},
+          "2026-03-03": {"value": 150, "order": 2, "grade": 3, "lost": 50, "time_convertible": True,
+                         "sort_def": SortDefinition.LESS_IS_BEST},
+          "2026-04-04": {"value": 190, "order": 3, "grade": 5, "lost": 90, "time_convertible": True,
+                         "sort_def": SortDefinition.LESS_IS_BEST}
+          }),
+        (ItemDesc(name="1.km", path="tf", sort_definition=SortDefinition.LESS_IS_BEST, time_convertible=False),
+         {"2026-01-01": {"value": 120, "order": 1, "grade": 1, "lost": 0, "time_convertible": False,
+                         "sort_def": SortDefinition.LESS_IS_BEST},
+          "2026-02-02": {"value": 140, "order": 3, "grade": 4, "lost": 20, "time_convertible": False,
+                         "sort_def": SortDefinition.LESS_IS_BEST},
+          "2026-03-03": {"value": 130, "order": 2, "grade": 2, "lost": 10, "time_convertible": False,
+                         "sort_def": SortDefinition.LESS_IS_BEST},
+          "2026-04-04": {"value": 150, "order": 4, "grade": 5, "lost": 30, "time_convertible": False,
+                         "sort_def": SortDefinition.LESS_IS_BEST}
+          }),
+    )
+)
+def test_sort_section(section_desc: ItemDesc, expected: dict[str, dict]) -> None:
+    new_data = sort_section(data, section_desc)
+    reader = DataReader(new_data)
+
+    for date in expected.keys():
+        assert reader.get_section_node(date, section_desc.path, section_desc.name) == expected[date]
+
+
+
+@pytest.mark.parametrize(
+    "aggregation_desc, expected",
+    (
+        (ItemDesc(name="total", path="time", sort_definition=SortDefinition.LESS_IS_BEST, time_convertible=True),
+         {"2026-01-01": {"value": 600, "order": 4, "grade": 5, "lost": 50, "time_convertible": True,
+                         "sort_def": SortDefinition.LESS_IS_BEST},
+          "2026-02-02": {"value": 550, "order": 1, "grade": 1, "lost": 0, "time_convertible": True,
+                         "sort_def": SortDefinition.LESS_IS_BEST},
+          "2026-03-03": {"value": 575, "order": 2, "grade": 3, "lost": 25, "time_convertible": True,
+                         "sort_def": SortDefinition.LESS_IS_BEST},
+          "2026-04-04": {"value": 590, "order": 3, "grade": 5, "lost": 40, "time_convertible": True,
+                         "sort_def": SortDefinition.LESS_IS_BEST}
+          }),
+        (ItemDesc(name="avg", path="tf", sort_definition=SortDefinition.LESS_IS_BEST, time_convertible=False),
+         {"2026-01-01": {"value": 135, "order": 1, "grade": 1, "lost": 0, "time_convertible": False,
+                         "sort_def": SortDefinition.LESS_IS_BEST},
+          "2026-02-02": {"value": 139, "order": 2, "grade": 4, "lost": 4, "time_convertible": False,
+                         "sort_def": SortDefinition.LESS_IS_BEST},
+          "2026-03-03": {"value": 141, "order": 4, "grade": 5, "lost": 6, "time_convertible": False,
+                         "sort_def": SortDefinition.LESS_IS_BEST},
+          "2026-04-04": {"value": 140, "order": 3, "grade": 5, "lost": 5, "time_convertible": False,
+                         "sort_def": SortDefinition.LESS_IS_BEST}
+          }),
+    )
+)
+def test_sort_aggregation(aggregation_desc: ItemDesc, expected: dict[str, dict]) -> None:
+    new_data = sort_aggregation(data, aggregation_desc)
+    reader = DataReader(new_data)
+
+    for date in expected.keys():
+        assert reader.get_aggregation_node(date, aggregation_desc.path, aggregation_desc.name) == expected[date]

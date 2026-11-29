@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from libRunning.core.functions import calculate_aggregations
+from libRunning.core.functions3 import calculate_aggregations
 from libRunning.core.index import read_index
 from libRunning.model.aggregation_desc import AggregationDesc
 from libRunning.model.printing import RouteModel
@@ -25,18 +25,20 @@ INTERVALS_FIRST_3: str = "intervals_3"
 data = {
     "trainings": {
         "2026-02-02": {
-            "sections": {
-                "0.km": {"value": 484},
-                "1.km": {"value": 324},
-                "2.km": {"value": 392},
-                "3.km": {"value": 350},
-                "4.km": {"value": 405},
-                "5.km": {"value": 348},
-                "6.km": {"value": 362},
-                "7.km": {"value": 332},
-                "8.km": {"value": 382},
-                "9.km": {"value": 385},
-                "010.km": {"value": 486}
+            "time": {
+                "sections": {
+                    "0.km": {"value": 484},
+                    "1.km": {"value": 324},
+                    "2.km": {"value": 392},
+                    "3.km": {"value": 350},
+                    "4.km": {"value": 405},
+                    "5.km": {"value": 348},
+                    "6.km": {"value": 362},
+                    "7.km": {"value": 332},
+                    "8.km": {"value": 382},
+                    "9.km": {"value": 385},
+                    "010.km": {"value": 486}
+                }
             },
             "note": "this is note"
         }
@@ -46,13 +48,15 @@ data = {
 data_2 = {
     "trainings": {
         "2026-02-02": {
-            "sections": {
-                "1.km": {"value": 306},
-                "2.km": {"value": 383},
-                "3.km": {"value": 330},
-                "4.km": {"value": 388},
-                "9.km": {"value": 414},
-                "10.km": {"value": 351}
+            "time": {
+                "sections": {
+                    "1.km": {"value": 306},
+                    "2.km": {"value": 383},
+                    "3.km": {"value": 330},
+                    "4.km": {"value": 388},
+                    "9.km": {"value": 414},
+                    "10.km": {"value": 351}
+                }
             },
             "note": "this is note",
             "intervals": {
@@ -66,13 +70,15 @@ data_2 = {
 data_3 = {
     "trainings": {
         "2026-02-02": {
-            "sections": {
-                "1.km": {"value": 306},
-                "2.km": {"value": 383},
-                "3.km": {"value": 330},
-                "4.km": {"value": 388},
-                "9.km": {"value": 414},
-                "10.km": {"value": 351}
+            "time": {
+                "sections": {
+                    "1.km": {"value": 306},
+                    "2.km": {"value": 383},
+                    "3.km": {"value": 330},
+                    "4.km": {"value": 388},
+                    "9.km": {"value": 414},
+                    "10.km": {"value": 351}
+               }
             },
             "note": "this is note",
             "intervals": {
@@ -101,7 +107,7 @@ def filter_aggregations(aggregations: dict[str, AggregationDesc], wanted: list[s
 def test_calculate_aggregations() -> None:
     aggregations = get_aggregations_def()
     new_data = calculate_aggregations(data, aggregations)
-    root = new_data["trainings"]["2026-02-02"]["aggregations"]
+    root = new_data["trainings"]["2026-02-02"]["time"]["aggregations"]
     assert root[ROUND_1]["value"] == 1471
     assert root[ROUND_2]["value"] == 1424
     assert root[BOTH_ROUNDS]["value"] == 2895
@@ -123,7 +129,7 @@ def test_calculate_intervals_aggregations() -> None:
     aggregations_all = get_aggregations_def()
     aggregations = filter_aggregations(aggregations_all, [ROUND_1, ROUND_2, INTERVALS_TOTAL, INTERVALS_FIRST_3])
     new_data = calculate_aggregations(data_2, aggregations)
-    root = new_data["trainings"]["2026-02-02"]["aggregations"]
+    root = new_data["trainings"]["2026-02-02"]["time"]["aggregations"]
     assert ROUND_2 not in list(root.keys())
     assert root[ROUND_1]["value"] == 1407
     assert root[INTERVALS_FIRST_3]["value"] == 471
@@ -135,7 +141,7 @@ def test_calculate_intervals_aggregations_with_3_values() -> None:
     aggregations_all = get_aggregations_def()
     aggregations = filter_aggregations(aggregations_all, [ROUND_1, ROUND_2, INTERVALS_TOTAL, INTERVALS_FIRST_3])
     new_data = calculate_aggregations(data_3, aggregations)
-    root = new_data["trainings"]["2026-02-02"]["aggregations"]
+    root = new_data["trainings"]["2026-02-02"]["time"]["aggregations"]
     assert ROUND_2 not in list(root.keys())
     assert INTERVALS_TOTAL not in list(root.keys())
     assert root[ROUND_1]["value"] == 1407

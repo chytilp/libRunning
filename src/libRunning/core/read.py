@@ -35,9 +35,10 @@ def read_data(data: dict[str, Any], files: list[str], from_: str = "", to_: str 
         if dt_from <= train_dt <= dt_to:
             has: dict = {"time": "time" in values.keys(), "tf": "tf" in values.keys()}
 
+            known_paths = ["time", "tf", "tf-level"]
             has_constants = "constants" in values.keys()
             trainings[training_key] = {"note": ""}
-            for path in ["time", "tf"]:
+            for path in known_paths:
                 if has[path]:
                     trainings[training_key].update({path: {"sections": {}, "aggregations": {}}})
 
@@ -48,11 +49,11 @@ def read_data(data: dict[str, Any], files: list[str], from_: str = "", to_: str 
             if note is not None:
                 trainings[training_key]["note"] = note
 
-            for path in ["time", "tf"]:
+            for path in known_paths:
                 if has[path]:
                     for section, value in values[path].items():
                         trainings[training_key][path]["sections"][section] = {"order": -1, "lost": -1, "grade": -1, "value": -1}
-                        if path in {"time",}:
+                        if path in {"time","tf-level"}:
                             trainings[training_key][path]["sections"][section]["value"] = to_sec(value)
                         else:
                             trainings[training_key][path]["sections"][section]["value"] = value

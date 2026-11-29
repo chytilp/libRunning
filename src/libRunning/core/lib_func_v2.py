@@ -1,4 +1,4 @@
-from core.data_wrapper import DataWrapper
+from libRunning.core.data_wrapper import DataWrapper
 from libRunning.config import get_config
 from libRunning.core.index import read_index_routes, read_index_v4
 from libRunning.core.read import read_data
