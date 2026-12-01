@@ -20,7 +20,7 @@
       "paths": [
         "time",
         "tf",
-        "tf_level"
+        "tf-level"
       ],
       "sections": {
         "time": {
@@ -49,7 +49,7 @@
           "10.km": "@not-time-convertible-less-is-best",
           "11.km": "@not-time-convertible-less-is-best"
         },
-        "tf_level": {
+        "tf-level": {
           "L1": "@time-convertible-more-is-best",
           "L2": "@time-convertible-more-is-best",
           "L3": "@time-convertible-more-is-best",

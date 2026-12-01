@@ -1,14 +1,12 @@
 import copy
 from typing import Any
 
-from libRunning.core.read import read_data
 from libRunning.core.aggregation_functions import create_calculate_aggregation
 from libRunning.core.grades2 import calculate_grades
 from libRunning.core.sorting import compare_section_or_aggregation_v2
 from libRunning.core.updater import update_grades, update_section_data
 from libRunning.model.aggregation_desc import SortDefinition, AggregationDesc
-from libRunning.model.index_data import ItemDesc
-from libRunning.core.data_module import data
+from libRunning.model.index_data import ItemDesc, IndexData
 from libRunning.model.index_data import IndexDataV2, PathProperties
 
 
@@ -78,16 +76,26 @@ def calculate_aggregations(data_: dict[str, Any], aggregation_types: dict[str, A
     return new_data
 
 
-def prepare_data(index_data: IndexDataV2, from_: str, to_: str) -> dict[str, Any]:
-    new_data = read_data(data, index_data.files)
-    # new_data = filter_(new_data, from_=from_, to_=to_)
+def prepare_sections(data: dict[str, Any], index_data: IndexDataV2) -> dict[str, Any]:
+    new_data: dict[str, Any] = copy.copy(data)
     for path in index_data.paths:
         path_obj: PathProperties = index_data.get_path_props(path)
         sections = path_obj.section_keys
         section_objs = [path_obj.get_section_props(section) for section in sections]
         new_data = sort_sections(new_data, section_objs)
+    return new_data
+
+
+def prepare_aggregations(data: dict[str, Any], index_data: IndexDataV2) -> dict[str, Any]:
+    new_data: dict[str, Any] = copy.copy(data)
+    for path in index_data.paths:
+        path_obj: PathProperties = index_data.get_path_props(path)
         new_data = calculate_aggregations(new_data, path_obj.aggregations)
         aggregations = path_obj.aggregation_keys
         aggregation_objs = [path_obj.get_aggregation_props(agg) for agg in aggregations]
         new_data = sort_aggregations(new_data, aggregation_objs)
     return new_data
+
+
+def prepare_data(index_data: IndexData, from_: str, to_: str) -> dict[str, Any]:
+    return {}

@@ -34,7 +34,7 @@ class SectionModel:
     grade: int
     lost: int
     time_convertible: bool
-    less_is_best: bool = True
+    sort_def: str
 
     @staticmethod
     def from_dict(name: str, data: dict[str, Any]) -> SectionModel:
