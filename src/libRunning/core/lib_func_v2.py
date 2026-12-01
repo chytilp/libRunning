@@ -116,8 +116,23 @@ def get_section(route: RouteModel, section: str, mark_date: str) -> dict[str, Se
     return output
 
 
-def get_aggregation(route: RouteModel, aggregation: str, mark_date: str) -> SectionsModel:
-    return SectionsModel()
+def get_aggregation(route: RouteModel, aggregation: str, mark_date: str) -> dict[str, SectionsModel]:
+    config = get_config()
+    index = read_index_v4(config.get_index_file_path(), route=route)
+    new_data = read_data(base_data, index.files)
+    new_data = prepare_sections(new_data, index)
+    new_data = prepare_aggregations(new_data, index)
+    reader = DataReader(new_data)
+    paths = reader.get_aggregation_paths(aggregation)
+    output: dict[str, SectionsModel] = {}
+    for path in paths:
+        path_aggregations = reader.get_aggregation_trainings(path, aggregation)
+        aggregations_sorted = dict(sorted(path_aggregations.items(), key=lambda item: item[1]["order"]))
+        date_aggregations: dict[str, SectionModel] = {}
+        for date, date_values in aggregations_sorted.items():
+            date_aggregations[date] = SectionModel.from_dict(aggregation, date_values)
+        output[path] = SectionsModel(date_sections=date_aggregations, mark_date=mark_date)
+    return output
 
 
 def get_dashboard(route: RouteModel, path: str, sections: list[str] | None = None,
@@ -130,4 +145,11 @@ def get_compare(route: RouteModel, date_1: str, date_2: str) -> CompareModel:
 
 
 def get_date(route: RouteModel, date: str) -> TrainingModel:
+    config = get_config()
+    index = read_index_v4(config.get_index_file_path(), route=route)
+    new_data = read_data(base_data, index.files)
+    new_data = prepare_sections(new_data, index)
+    new_data = prepare_aggregations(new_data, index)
+    reader = DataReader(new_data)
+
     return TrainingModel()

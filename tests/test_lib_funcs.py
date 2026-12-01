@@ -9,7 +9,7 @@ from libRunning.model.printing import (
     GradeModel,
     RouteModel,
     SectionsModel,
-    TrainingModel,
+    TrainingModel, SectionModel,
 )
 from libRunning.core.lib_func_v2 import (
     get_aggregation,
@@ -26,6 +26,7 @@ from libRunning.core.lib_func_v2 import (
     get_dashboard_sections,
     get_dashboard_aggregations,
 )
+from libRunning.model.aggregation_desc import SortDefinition
 
 
 def _prepare_config(config_rel_path: str) -> None:
@@ -86,12 +87,19 @@ def test_get_aggregations() -> None:
 
 def test_get_aggregation() -> None:
     _prepare_config("data/config.toml")
-    result: SectionsModel = get_aggregation(RouteModel(name="tich", description=""), "1.round",
-                                            mark_date="2026-01-02")
-    assert result.mark_date == "2026-01-02"
-    assert sorted(list(result.date_sections.keys())) == [
-        "2026-01-01", "2026-01-02", "2026-01-03"
+    result: dict[str, SectionsModel] = get_aggregation(RouteModel(name="tich", description=""),
+                                                       "ten", mark_date="2026-01-02")
+    assert sorted(list(result.keys())) == sorted(["time"])
+    assert result["time"].mark_date == "2026-01-02"
+    assert sorted(list(result["time"].date_sections.keys())) == [
+        "2026-02-14", "2026-03-03"
     ]
+    assert result["time"].date_sections["2026-02-14"] == SectionModel(
+        name='ten', value=3450, order=1, grade=1, lost=0, time_convertible=True,
+        sort_def=SortDefinition.LESS_IS_BEST)
+    assert result["time"].date_sections["2026-03-03"] == SectionModel(
+        name='ten', value=3991, order=2, grade=5, lost=541, time_convertible=True,
+        sort_def=SortDefinition.LESS_IS_BEST)
 
 
 def test_get_section_grades() -> None:

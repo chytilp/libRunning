@@ -85,8 +85,14 @@ class SectionModelV2:
 class TrainingModel:
     date: str
     note: str | None
-    sections: list[SectionModel]
-    aggregations: list[SectionModel]
+    sections: dict[str, SectionModel]
+    aggregations: dict[str,SectionModel]
+
+    def get_section_paths(self) -> list[str]:
+        return list(self.sections.keys())
+
+    def get_aggregation_paths(self) -> list[str]:
+        return list(self.aggregations.keys())
 
 
 @dataclass
