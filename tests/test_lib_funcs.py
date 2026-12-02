@@ -24,7 +24,7 @@ from libRunning.core.lib_func_v2 import (
     get_sections,
     get_aggregations,
     get_dashboard_sections,
-    get_dashboard_aggregations,
+    get_dashboard_aggregations, get_route_paths,
 )
 from libRunning.model.aggregation_desc import SortDefinition
 
@@ -162,3 +162,8 @@ def test_get_dashboard_aggregations() -> None:
     assert time_aggregations == ["total", "ten"]
     tf_aggregations = get_dashboard_aggregations(RouteModel(name="tich", description=""), "tf")
     assert tf_aggregations == []
+
+def test_get_route_paths() -> None:
+    _prepare_config("data/config.toml")
+    paths: list[str] = get_route_paths(RouteModel(name="tich", description=""))
+    assert paths == ["time", "tf", "tf-level"]

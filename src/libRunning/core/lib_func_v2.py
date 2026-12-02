@@ -151,5 +151,9 @@ def get_date(route: RouteModel, date: str) -> TrainingModel:
     new_data = prepare_sections(new_data, index)
     new_data = prepare_aggregations(new_data, index)
     reader = DataReader(new_data)
+    sections: dict[str, SectionModel] = {}
+    aggregations: dict[str, SectionModel] = {}
+    for path in reader.get_paths(date):
+        reader.
 
     return TrainingModel()
