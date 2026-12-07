@@ -36,7 +36,6 @@ def update_section_data(data: dict[str, Any], data_path: list[str], values: dict
     for training in values:
         new_data = _add_missing_nodes(new_data, ["trainings", training] + data_path)
 
-
     for training, value in values.items():
         complete_path = ["trainings", training] + data_path
         rest, last = complete_path[:-1], complete_path[-1]

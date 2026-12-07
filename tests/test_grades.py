@@ -6,10 +6,10 @@ import pytest
 from libRunning.core.auxiliary import get_sorted_section_or_aggregation_values
 from libRunning.core.grades import (
     calculate_grades,
-    calculate_section_grades,
-    update_section_grades,
 )
+from libRunning.model.aggregation_desc import SortDefinition
 from libRunning.model.grade import Grades
+from libRunning.model.index_data import ItemDesc
 
 data: list[tuple[str, int]] = [
     ("2026-02-01", 400),
@@ -113,6 +113,30 @@ data_4_list: list[tuple[str, int]] = [
     ("2025-09-01", 0),
 ]
 
+desc_1km = ItemDesc(
+    name="1.km",
+    sort_definition=SortDefinition.LESS_IS_BEST,
+    time_convertible=True,
+    path="time")
+
+desc_2km = ItemDesc(
+    name="2.km",
+    sort_definition=SortDefinition.LESS_IS_BEST,
+    time_convertible=True,
+    path="time")
+
+desc_round = ItemDesc(
+    name="1.round",
+    sort_definition=SortDefinition.LESS_IS_BEST,
+    time_convertible=True,
+    path="time")
+
+desc_more_is_best = ItemDesc(
+    name="more is best",
+    sort_definition=SortDefinition.MORE_IS_BEST,
+    time_convertible=False,
+    path="time")
+
 
 def assert_data_grades(grades: Grades) -> None:
     assert len(grades.grades) == 5
@@ -134,18 +158,18 @@ def assert_grades_dict(grades: dict[int, tuple[Decimal, Decimal]]) -> None:
 
 def test_grades() -> None:
     data_sorted = sorted(data, key=lambda x: x[1])
-    grades = calculate_section_grades(data_sorted)
+    grades = calculate_grades(data_sorted, desc_1km)
     assert_data_grades(grades)
 
 
 def test_grades_error_unsorted() -> None:
     with pytest.raises(ValueError):
-        _ = calculate_section_grades(data)
+        _ = calculate_grades(data, desc_1km)
 
 
 def test_grades_other_set() -> None:
     data_sorted = sorted(data_2, key=lambda x: x[1])
-    grades = calculate_section_grades(data_sorted)
+    grades = calculate_grades(data_sorted, desc_round)
     assert len(grades.grades) == 5
     assert grades.grade_1().tuple == (Decimal("1390"), Decimal("1401"))
     assert grades.grade_2().tuple == (Decimal("1401"), Decimal("1412"))
@@ -156,7 +180,7 @@ def test_grades_other_set() -> None:
 
 def test_calculate_grade() -> None:
     data_sorted = sorted(data_2, key=lambda x: x[1])
-    grades = calculate_section_grades(data_sorted)
+    grades = calculate_grades(data_sorted, desc_round)
     grade_26_02_01 = grades.get_grade_match(1440)
     assert grade_26_02_01 == 5
     grade_26_02_04 = grades.get_grade_match(1445)
@@ -171,28 +195,18 @@ def test_calculate_grade() -> None:
 
 def test_calculate_grades_from_app_data() -> None:
     sorted_values = get_sorted_section_or_aggregation_values(whole_data, "1.km", "sections")
-    grades = calculate_grades(sorted_values)
+    grades = calculate_grades(sorted_values, desc_1km)
     assert_data_grades(grades)
 
 
 def test_calculate_grades_not_in_data() -> None:
     sorted_values = get_sorted_section_or_aggregation_values(whole_data, "2.km", "sections")
-    grades = calculate_grades(sorted_values)
+    grades = calculate_grades(sorted_values, desc_2km)
     assert grades.empty is True
 
 
-def test_calculate_section_and_update_data() -> None:
-    data_: dict[str, Any] = whole_data
-    section = "1.km"
-    sorted_values = get_sorted_section_or_aggregation_values(data_, section, "sections")
-    grades = calculate_grades(sorted_values)
-    new_data = update_section_grades(data_, section, "section_grades", grades.get_section_dict())
-    root = new_data["section_grades"][section]
-    assert_grades_dict(root)
-
-
 def test_calculate_aggregation_grades_more_is_best() -> None:
-    grades = calculate_grades(data_4_list)
+    grades = calculate_grades(data_4_list, desc_more_is_best)
     assert grades.grade_1().tuple == (Decimal("6"), Decimal("4.8"))
     assert grades.grade_2().tuple == (Decimal("4.8"), Decimal("3.6"))
     assert grades.grade_3().tuple == (Decimal("3.6"), Decimal("2.4"))
@@ -201,7 +215,7 @@ def test_calculate_aggregation_grades_more_is_best() -> None:
 
 
 def test_calculate_grades_with_one_value() -> None:
-    grades = calculate_grades([("2026-08-18", 100)])
+    grades = calculate_grades([("2026-08-18", 100)], desc_1km)
     assert grades.grade_1().tuple == (Decimal("100"), Decimal("101"))
     assert grades.grade_2().tuple == (Decimal("101"), Decimal("102"))
     assert grades.grade_3().tuple == (Decimal("102"), Decimal("103"))

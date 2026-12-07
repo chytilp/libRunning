@@ -2,20 +2,18 @@ import copy
 from typing import Any
 
 from libRunning.core.aggregation_functions import create_calculate_aggregation
-from libRunning.core.grades2 import calculate_grades
+from libRunning.core.grades import calculate_grades
 from libRunning.core.sorting import compare_section_or_aggregation_v2
 from libRunning.core.updater import update_grades, update_section_data
 from libRunning.model.aggregation_desc import SortDefinition, AggregationDesc
 from libRunning.model.index_data import ItemDesc, IndexData
 from libRunning.model.index_data import IndexDataV2, PathProperties
+from libRunning.model.printing import SectionModelV2
 
 
 def get_sorted_values(data_: dict[str, Any], type_name: str, item_desc: ItemDesc) -> tuple[bool, list[tuple[str, int]]]:
     # name in format path/sections/{section} or path/aggregations/{aggregation}
     # use value field !!!
-    if item_desc.sort_definition == SortDefinition.DO_NOT_SORT:
-        return False, []
-
     name: list[str] = [item_desc.path, type_name, item_desc.name]
     section_times: dict[str, int] = {}
     reverse: bool = item_desc.sort_definition == SortDefinition.MORE_IS_BEST
@@ -26,14 +24,20 @@ def get_sorted_values(data_: dict[str, Any], type_name: str, item_desc: ItemDesc
         assert isinstance(tmp, dict)
         assert isinstance(training_key, str)
         section_times[training_key] = tmp["value"]
+
+    if item_desc.sort_definition == SortDefinition.DO_NOT_SORT:
+        return False, [(date, value) for date, value in section_times.items()]
+
     return True, sorted(section_times.items(), key=lambda kv: kv[1], reverse=reverse)
 
 
 def sort_section(data_: dict[str, Any], section_desc: ItemDesc) -> dict[str, Any]:
-    return _sort_item(data_, section_desc, "sections")
+    new_data = copy.deepcopy(data_)
+    return _sort_item(new_data, section_desc, "sections")
 
 def sort_aggregation(data_: dict[str, Any], aggregation_desc: ItemDesc) -> dict[str, Any]:
-    return _sort_item(data_, aggregation_desc, "aggregations")
+    new_data = copy.deepcopy(data_)
+    return _sort_item(new_data, aggregation_desc, "aggregations")
 
 def _sort_item(data_: dict[str, Any], item_desc: ItemDesc, type_name: str) -> dict[str, Any]:
     was_sorted, sorted_values = get_sorted_values(data_, type_name, item_desc)
@@ -46,6 +50,12 @@ def _sort_item(data_: dict[str, Any], item_desc: ItemDesc, type_name: str) -> di
                                        sort_result)
     else:
         new_data = data_
+        unsort_result = {}
+        for date, _ in sorted_values:
+            unsort_result[date] = SectionModelV2.empty(item_desc.name, item_desc.time_convertible)
+        new_data = update_section_data(new_data, [item_desc.path, type_name, item_desc.name],
+                                       unsort_result)
+
     return new_data
 
 def sort_sections(data_: dict[str, Any], sections: list[ItemDesc]) -> dict[str, Any]:

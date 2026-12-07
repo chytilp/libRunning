@@ -1,8 +1,6 @@
 from decimal import Decimal
 from typing import Any
 
-from libRunning import GradeModel
-
 
 class DataReader:
     def __init__(self, data: dict[str, Any]) -> None:
@@ -81,3 +79,60 @@ class DataReader:
                 if aggregation in self.data["trainings"][training][path]["aggregations"]:
                     paths.add(path)
         return list(paths)
+
+    def get_training_path_sections(self, training: str, path: str) -> dict[str, dict]:
+        output = {}
+        for section_name, section_value in self.data["trainings"][training][path]["sections"].items():
+            output[section_name] = self.data["trainings"][training][path]["sections"][section_name]
+        return output
+
+    def get_training_path_aggregations(self, training: str, path: str) -> dict[str, dict]:
+        output = {}
+        for agg_name, agg_value in self.data["trainings"][training][path]["aggregations"].items():
+            output[agg_name] = self.data["trainings"][training][path]["aggregations"][agg_name]
+        return output
+
+    def get_path_sections(self, path: str) -> list[str]:
+        output: set[str] = set()
+        trainings: list[str] = self.get_trainings()
+        for training in trainings:
+            sections = list(self.data["trainings"][training][path]["sections"].keys())
+            for section in sections:
+                output.add(section)
+        return list(output)
+
+    def get_path_aggregations(self, path: str) -> list[str]:
+        output: set[str] = set()
+        trainings: list[str] = self.get_trainings()
+        for training in trainings:
+            aggregations = list(self.data["trainings"][training][path]["aggregations"].keys())
+            for agg in aggregations:
+                output.add(agg)
+        return list(output)
+
+    def get_path_sections_data(self, path: str) -> dict[tuple[str, str], dict[str, Any]]:
+        output: dict[tuple[str, str], dict[str, Any]] = {}
+        trainings: list[str] = self.get_trainings()
+        sections = self.get_path_sections(path)
+        for training in trainings:
+            for section in sections:
+                if section in self.data["trainings"][training][path]["sections"]:
+                    output[(training, section)] = self.data["trainings"][training][path]["sections"][section]
+                else:
+                    output[(training, section)] = {}
+
+        return output
+
+
+    def get_path_aggregations_data(self, path: str) -> dict[tuple[str, str], dict[str, Any]]:
+        output: dict[tuple[str, str], dict[str, Any]] = {}
+        trainings: list[str] = self.get_trainings()
+        aggregations = self.get_path_aggregations(path)
+        for training in trainings:
+            for agg in aggregations:
+                if agg in self.data["trainings"][training][path]["aggregations"]:
+                    output[(training, agg)] = self.data["trainings"][training][path]["aggregations"][agg]
+                else:
+                    output[(training, agg)] = {}
+
+        return output

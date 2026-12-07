@@ -1,3 +1,5 @@
+import copy
+
 import pytest
 
 from libRunning.core.functions import sort_section, get_sorted_values, sort_aggregation
@@ -98,7 +100,7 @@ data = {
         (
             ItemDesc(name="1.km", path="time", sort_definition=SortDefinition.DO_NOT_SORT, time_convertible=True),
             False,
-            []
+            [('2026-01-01', 100), ('2026-02-02', 200), ('2026-03-03', 150), ('2026-04-04', 190),]
         ),
         (
             ItemDesc(name="1.km", path="tf", sort_definition=SortDefinition.LESS_IS_BEST, time_convertible=False),
@@ -136,6 +138,16 @@ def test_get_sorted_values(section_desc: ItemDesc, expected_ok: bool, expected_d
           "2026-04-04": {"value": 150, "order": 4, "grade": 5, "lost": 30, "time_convertible": False,
                          "sort_def": SortDefinition.LESS_IS_BEST}
           }),
+        (ItemDesc(name="1.km", path="time", sort_definition=SortDefinition.DO_NOT_SORT, time_convertible=True),
+          {"2026-01-01": {"value": 100, "order": -1, "grade": -1, "lost": -1, "time_convertible": True,
+                         "sort_def": SortDefinition.DO_NOT_SORT},
+          "2026-02-02": {"value": 200, "order": -1, "grade": -1, "lost": -1, "time_convertible": True,
+                         "sort_def": SortDefinition.DO_NOT_SORT},
+          "2026-03-03": {"value": 150, "order": -1, "grade": -1, "lost": -1, "time_convertible": True,
+                         "sort_def": SortDefinition.DO_NOT_SORT},
+          "2026-04-04": {"value": 190, "order": -1, "grade": -1, "lost": -1, "time_convertible": True,
+                         "sort_def": SortDefinition.DO_NOT_SORT}
+          }),
     )
 )
 def test_sort_section(section_desc: ItemDesc, expected: dict[str, dict]) -> None:
@@ -169,6 +181,16 @@ def test_sort_section(section_desc: ItemDesc, expected: dict[str, dict]) -> None
                          "sort_def": SortDefinition.LESS_IS_BEST},
           "2026-04-04": {"value": 140, "order": 3, "grade": 5, "lost": 5, "time_convertible": False,
                          "sort_def": SortDefinition.LESS_IS_BEST}
+          }),
+        (ItemDesc(name="total", path="time", sort_definition=SortDefinition.DO_NOT_SORT, time_convertible=True),
+         {"2026-01-01": {"value": 600, "order": -1, "grade": -1, "lost": -1, "time_convertible": True,
+                         "sort_def": SortDefinition.DO_NOT_SORT},
+          "2026-02-02": {"value": 550, "order": -1, "grade": -1, "lost": -1, "time_convertible": True,
+                         "sort_def": SortDefinition.DO_NOT_SORT},
+          "2026-03-03": {"value": 575, "order": -1, "grade": -1, "lost": -1, "time_convertible": True,
+                         "sort_def": SortDefinition.DO_NOT_SORT},
+          "2026-04-04": {"value": 590, "order": -1, "grade": -1, "lost": -1, "time_convertible": True,
+                         "sort_def": SortDefinition.DO_NOT_SORT}
           }),
     )
 )

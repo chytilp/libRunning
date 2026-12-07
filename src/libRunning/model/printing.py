@@ -38,8 +38,10 @@ class SectionModel:
 
     @staticmethod
     def from_dict(name: str, data: dict[str, Any]) -> SectionModel:
+        sort_def = data.pop("sort_def")
         return SectionModel(
             name=name,
+            sort_def=sort_def.value,
             **data
         )
 
@@ -65,6 +67,18 @@ class SectionModelV2:
         if self.value is not None:
             d["value"] = self.value
         return d
+
+    @staticmethod
+    def empty(name: str, time_convertible: bool) -> SectionModelV2:
+        return SectionModelV2(
+            name=name,
+            value=0,
+            time_convertible=time_convertible,
+            sort_def=SortDefinition.DO_NOT_SORT,
+            grade=-1,
+            lost=-1,
+            order=-1,
+        )
 
     @staticmethod
     def from_dict(data: dict[str, Any]) -> SectionModelV2:
@@ -94,6 +108,11 @@ class TrainingModel:
     def get_aggregation_paths(self) -> list[str]:
         return list(self.aggregations.keys())
 
+    def get_path_sections(self, path: str) -> list[str]:
+        return [sec.name for sec in self.sections[path]]
+
+    def get_path_aggregations(self, path: str) -> list[str]:
+        return [agg.name for agg in self.aggregations[path]]
 
 @dataclass
 class SectionsModel:

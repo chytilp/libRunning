@@ -11,7 +11,7 @@ from libRunning.model.printing import (
     SectionsModel,
     TrainingModel, SectionModel,
 )
-from libRunning.core.lib_func_v2 import (
+from libRunning.core.lib_func import (
     get_aggregation,
     get_aggregation_grades,
     get_compare,
@@ -49,13 +49,37 @@ def test_get_dates() -> None:
     assert trainings[0] == "2026-02-14"
     assert trainings[1] == "2026-03-03"
 
+def assert_contains_sections(sections: list[str], items: list[SectionModel]) -> None:
+    for section in sections:
+        found = False
+        for item in items:
+            if item.name == section:
+                found = True
+            assert True
+        if not found:
+            assert False
 
 def test_get_date() -> None:
     _prepare_config("data/config.toml")
-    training: TrainingModel = get_date(RouteModel(name="tich", description=""), "2026-01-02")
-    assert training.date == "2026-01-02"
-    assert len(training.sections) == 10
-    assert len(training.aggregations) == 3
+    training: TrainingModel = get_date(RouteModel(name="tich", description=""), "2026-02-14")
+    assert training.date == "2026-02-14"
+    assert len(training.sections["time"]) == 11
+    assert_contains_sections(
+        ["1.km", "2.km", "3.km", "4.km", "5.km", "6.km", "7.km", "8.km", "9.km", "10.km", "11.km"],
+        training.sections["time"])
+    assert len(training.sections["tf"]) == 11
+    assert_contains_sections(
+        ["1.km", "2.km", "3.km", "4.km", "5.km", "6.km", "7.km", "8.km", "9.km", "10.km", "11.km"],
+        training.sections["tf"])
+    assert len(training.sections["tf-level"]) == 5
+    assert_contains_sections(
+        ["L1", "L2", "L3", "L4", "L5"],
+        training.sections["tf-level"])
+    assert len(training.aggregations["time"]) == 2
+    assert_contains_sections(
+        ["ten", "total"],
+        training.aggregations["time"])
+
 
 
 def test_get_section() -> None:
@@ -117,35 +141,34 @@ def test_get_aggregation_grades() -> None:
 def test_get_dashboard() -> None:
     _prepare_config("data/config.toml")
     result: DashboardModel = get_dashboard(RouteModel(name="tich", description=""), path="time", sections=["1.km", "2.km", "3.km", "4.km"],
-                                           aggregations=["1.round"])
+                                           aggregations=["ten"])
     assert result.sections == ["1.km", "2.km", "3.km", "4.km"]
-    assert result.aggregations == ["1.round"]
-    assert len(list(result.data.keys())) == 15
+    assert result.aggregations == ["ten"]
+    assert len(list(result.data.keys())) == 10
     assert sorted(list(result.data.keys())) == sorted([
-        CellIdentModel("2026-01-01", "1.km", True),
-        CellIdentModel("2026-01-01", "2.km", True),
-        CellIdentModel("2026-01-01", "3.km", True),
-        CellIdentModel("2026-01-01", "4.km", True),
-        CellIdentModel("2026-01-01", "1.round", False),
-        CellIdentModel("2026-01-02", "1.km", True),
-        CellIdentModel("2026-01-02", "2.km", True),
-        CellIdentModel("2026-01-02", "3.km", True),
-        CellIdentModel("2026-01-02", "4.km", True),
-        CellIdentModel("2026-01-02", "1.round", False),
-        CellIdentModel("2026-01-03", "1.km", True),
-        CellIdentModel("2026-01-03", "2.km", True),
-        CellIdentModel("2026-01-03", "3.km", True),
-        CellIdentModel("2026-01-03", "4.km", True),
-        CellIdentModel("2026-01-03", "1.round", False),
+        CellIdentModel("2026-02-14", "1.km", True),
+        CellIdentModel("2026-02-14", "2.km", True),
+        CellIdentModel("2026-02-14", "3.km", True),
+        CellIdentModel("2026-02-14", "4.km", True),
+        CellIdentModel("2026-02-14", "ten", False),
+        CellIdentModel("2026-03-03", "1.km", True),
+        CellIdentModel("2026-03-03", "2.km", True),
+        CellIdentModel("2026-03-03", "3.km", True),
+        CellIdentModel("2026-03-03", "4.km", True),
+        CellIdentModel("2026-03-03", "ten", False),
     ])
 
 
 def test_get_compare() -> None:
     _prepare_config("data/config.toml")
-    result: CompareModel = get_compare(RouteModel(name="tich", description=""), date_1="2026-01-01",
-                                       date_2="2026-01-02")
-    assert len(result.data_1.sections) == len(result.data_2.sections) == 10
-    assert len(result.data_1.aggregations) == len(result.data_2.aggregations) == 3
+    result: CompareModel = get_compare(RouteModel(name="tich", description=""), date_1="2026-02-14",
+                                       date_2="2026-03-03")
+    assert len(result.data_1.get_section_paths()) == len(result.data_2.get_section_paths()) == 3
+    assert (result.data_1.get_path_sections("time") == result.data_2.get_path_sections("time")
+            == ["1.km", "2.km", "3.km", "4.km", "5.km", "6.km", "7.km", "8.km", "9.km", "10.km", "11.km"])
+    assert len(result.data_1.get_aggregation_paths()) == len(result.data_2.get_aggregation_paths()) == 3
+    assert result.data_1.get_path_aggregations("time") == result.data_2.get_path_aggregations("time") == ["total", "ten"]
+
 
 def test_get_dashboard_sections() -> None:
     _prepare_config("data/config.toml")
@@ -162,6 +185,7 @@ def test_get_dashboard_aggregations() -> None:
     assert time_aggregations == ["total", "ten"]
     tf_aggregations = get_dashboard_aggregations(RouteModel(name="tich", description=""), "tf")
     assert tf_aggregations == []
+
 
 def test_get_route_paths() -> None:
     _prepare_config("data/config.toml")
