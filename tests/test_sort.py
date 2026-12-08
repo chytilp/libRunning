@@ -2,7 +2,7 @@ import copy
 
 import pytest
 
-from libRunning.core.functions import sort_section, get_sorted_values, sort_aggregation
+from libRunning.core.functions import sort_section, get_sorted_values, sort_aggregation, sort_sections
 from libRunning.core.data_reader import DataReader
 from libRunning.model.aggregation_desc import SortDefinition
 from libRunning.model.index_data import ItemDesc
@@ -200,3 +200,81 @@ def test_sort_aggregation(aggregation_desc: ItemDesc, expected: dict[str, dict])
 
     for date in expected.keys():
         assert reader.get_aggregation_node(date, aggregation_desc.path, aggregation_desc.name) == expected[date]
+
+
+data_2 = {
+        "trainings": {
+            "2026-01-01": {
+                "time": {
+                    "sections": {
+                        "1.km": {"value": 100},
+                        "2.km": {"value": 200},
+                        "3.km": {"value": 300}
+                    },
+                },
+                "tf": {
+                    "sections": {
+                        "1.km": {"value": 120},
+                        "2.km": {"value": 140},
+                        "3.km": {"value": 160}
+                    },
+                }
+            },
+            "2026-02-02": {
+                "time": {
+                    "sections": {
+                        "1.km": {"value": 200},
+                        "2.km": {"value": 210}
+                    },
+                },
+                "tf": {
+                    "sections": {
+                        "1.km": {"value": 140},
+                        "2.km": {"value": 150}
+                    },
+                }
+            },
+            "2026-03-03": {
+                "time": {
+                    "sections": {
+                        "1.km": {"value": 150},
+                        "2.km": {"value": 150}
+                    },
+                },
+                "tf": {
+                    "sections": {
+                        "1.km": {"value": 130},
+                        "2.km": {"value": 130}
+                    },
+                }
+            },
+            "2026-04-04": {
+                "time": {
+                    "sections": {
+                        "1.km": {"value": 190}
+                    },
+                },
+                "tf": {
+                    "sections": {
+                        "1.km": {"value": 150}
+                    },
+                }
+            },
+        }
+    }
+
+def test_sort_missing_sections() -> None:
+    items_desc: list[ItemDesc] = [
+        ItemDesc(name="1.km", path="time", time_convertible=True, sort_definition=SortDefinition.LESS_IS_BEST),
+        ItemDesc(name="2.km", path="time", time_convertible=True, sort_definition=SortDefinition.LESS_IS_BEST),
+        ItemDesc(name="3.km", path="time", time_convertible=True, sort_definition=SortDefinition.LESS_IS_BEST),
+        ItemDesc(name="1.km", path="tf", time_convertible=True, sort_definition=SortDefinition.LESS_IS_BEST),
+        ItemDesc(name="2.km", path="tf", time_convertible=True, sort_definition=SortDefinition.LESS_IS_BEST),
+        ItemDesc(name="3.km", path="tf", time_convertible=True, sort_definition=SortDefinition.LESS_IS_BEST),
+    ]
+    new_data = sort_sections(data_2, items_desc)
+    reader = DataReader(new_data)
+    time_sections = reader.get_path_sections("time")
+    assert sorted(time_sections) == sorted(["1.km", "2.km", "3.km"])
+    tf_sections = reader.get_path_sections("tf")
+    assert sorted(tf_sections) == sorted(["1.km", "2.km", "3.km"])

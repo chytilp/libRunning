@@ -19,11 +19,17 @@ def get_sorted_values(data_: dict[str, Any], type_name: str, item_desc: ItemDesc
     reverse: bool = item_desc.sort_definition == SortDefinition.MORE_IS_BEST
     for training_key, training_value in data_["trainings"].items():
         tmp = training_value
+        found = True
         for name_part in name:
-            tmp = tmp[name_part]
-        assert isinstance(tmp, dict)
-        assert isinstance(training_key, str)
-        section_times[training_key] = tmp["value"]
+            if name_part in tmp:
+                tmp = tmp[name_part]
+            else:
+                found = False
+                break
+        if found:
+            assert isinstance(tmp, dict)
+            assert isinstance(training_key, str)
+            section_times[training_key] = tmp["value"]
 
     if item_desc.sort_definition == SortDefinition.DO_NOT_SORT:
         return False, [(date, value) for date, value in section_times.items()]
@@ -62,6 +68,7 @@ def sort_sections(data_: dict[str, Any], sections: list[ItemDesc]) -> dict[str, 
     new_data = copy.copy(data_)
     for section in sections:
         new_data = sort_section(new_data, section)
+        print(f"section: {section.path}/{section.name} done")
     return new_data
 
 
