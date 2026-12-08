@@ -68,7 +68,6 @@ def sort_sections(data_: dict[str, Any], sections: list[ItemDesc]) -> dict[str, 
     new_data = copy.copy(data_)
     for section in sections:
         new_data = sort_section(new_data, section)
-        print(f"section: {section.path}/{section.name} done")
     return new_data
 
 

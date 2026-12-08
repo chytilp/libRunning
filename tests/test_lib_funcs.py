@@ -158,6 +158,44 @@ def test_get_dashboard() -> None:
         CellIdentModel("2026-03-03", "ten", False),
     ])
 
+def test_get_dashboard_missing_sections() -> None:
+    _prepare_config("data/config2.toml")
+    all_sections = ["1.km", "2.km", "3.km", "4.km", "5.km", "6.km", "7.km", "8.km", "9.km", "10.km", "11.km"]
+    result: DashboardModel = get_dashboard(RouteModel(name="tich", description=""), path="time",
+                                           sections=all_sections,
+                                           aggregations=["ten"])
+    assert result.sections == all_sections
+    assert result.aggregations == ["ten"]
+    assert len(list(result.data.keys())) == 24
+    assert sorted(list(result.data.keys())) == sorted([
+        CellIdentModel("2026-01-01", "1.km", True),
+        CellIdentModel("2026-01-01", "2.km", True),
+        CellIdentModel("2026-01-01", "3.km", True),
+        CellIdentModel("2026-01-01", "4.km", True),
+        CellIdentModel("2026-01-01", "5.km", True),
+        CellIdentModel("2026-01-01", "6.km", True),
+        CellIdentModel("2026-02-14", "1.km", True),
+        CellIdentModel("2026-02-14", "2.km", True),
+        CellIdentModel("2026-02-14", "3.km", True),
+        CellIdentModel("2026-02-14", "4.km", True),
+        CellIdentModel("2026-02-14", "5.km", True),
+        CellIdentModel("2026-02-14", "6.km", True),
+        CellIdentModel("2026-02-14", "7.km", True),
+        CellIdentModel("2026-02-14", "8.km", True),
+        CellIdentModel("2026-03-03", "1.km", True),
+        CellIdentModel("2026-03-03", "2.km", True),
+        CellIdentModel("2026-03-03", "3.km", True),
+        CellIdentModel("2026-03-03", "4.km", True),
+        CellIdentModel("2026-03-03", "5.km", True),
+        CellIdentModel("2026-03-03", "6.km", True),
+        CellIdentModel("2026-03-03", "7.km", True),
+        CellIdentModel("2026-03-03", "8.km", True),
+        CellIdentModel("2026-03-03", "9.km", True),
+        CellIdentModel("2026-03-03", "10.km", True),
+        CellIdentModel("2026-03-03", "11.km", True),
+        CellIdentModel("2026-03-03", "ten", False),
+    ])
+
 
 def test_get_compare() -> None:
     _prepare_config("data/config.toml")
