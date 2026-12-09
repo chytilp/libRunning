@@ -166,7 +166,7 @@ def test_get_dashboard_missing_sections() -> None:
                                            aggregations=["ten"])
     assert result.sections == all_sections
     assert result.aggregations == ["ten"]
-    assert len(list(result.data.keys())) == 24
+    assert len(list(result.data.keys())) == 25
     assert sorted(list(result.data.keys())) == sorted([
         CellIdentModel("2026-01-01", "1.km", True),
         CellIdentModel("2026-01-01", "2.km", True),
@@ -181,7 +181,6 @@ def test_get_dashboard_missing_sections() -> None:
         CellIdentModel("2026-02-14", "5.km", True),
         CellIdentModel("2026-02-14", "6.km", True),
         CellIdentModel("2026-02-14", "7.km", True),
-        CellIdentModel("2026-02-14", "8.km", True),
         CellIdentModel("2026-03-03", "1.km", True),
         CellIdentModel("2026-03-03", "2.km", True),
         CellIdentModel("2026-03-03", "3.km", True),

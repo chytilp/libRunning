@@ -38,7 +38,10 @@ class SectionModel:
 
     @staticmethod
     def from_dict(name: str, data: dict[str, Any]) -> SectionModel:
-        sort_def = data.pop("sort_def")
+        if "sort_def" in data:
+            sort_def = data.pop("sort_def")
+        else:
+            raise ValueError(f"sort_def is missing, name: {name}, data: {data}")
         return SectionModel(
             name=name,
             sort_def=sort_def.value,

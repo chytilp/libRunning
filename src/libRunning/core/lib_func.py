@@ -169,6 +169,8 @@ def get_dashboard(route: RouteModel, path: str, sections: list[str] | None = Non
     for (date, section), value in data_for_print.items():
         if (_is_section(section) and section in sections) or (not _is_section(section) and section in aggregations):
             ident = CellIdentModel(date=date, section=section, is_section=_is_section(section))
+            if value == {}:
+                continue
             output_data[ident] = SectionModel.from_dict(section, value)
     return DashboardModel(data=output_data, sections=sections, aggregations=aggregations)
 

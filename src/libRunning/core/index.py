@@ -167,7 +167,6 @@ def read_index_v4(index_file: Path, route: RouteModel) -> IndexDataV2:
             if agg_path.lower() == path.lower():
                 agg = agg_template.copy(inputs, agg_name, path)
                 aggregations[agg_name] = agg
-        print(f"path: {path}, aggs: {aggregations}")
         props.aggregations = aggregations
         # constants
         props.constants = read_path_part_section_like(path, routes_root, route.name, aliases, "constants")
