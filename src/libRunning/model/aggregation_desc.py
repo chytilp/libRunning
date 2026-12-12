@@ -45,6 +45,8 @@ class Filter:
 class SortDefinition(StrEnum):
     LESS_IS_BEST = "less_is_best"
     MORE_IS_BEST = "more_is_best"
+    DO_NOT_SORT = "do_not_sort"
+    UNKNOWN = "unknown"
 
 
 @dataclass
@@ -57,6 +59,7 @@ class AggregationDesc:
     time_convertible: bool = True
     all_inputs_needed: bool = True
     compute_with_field: str = "value"
+    path: str = "time"
 
     def apply_reducer(self, values: list[dict[str, int]]) -> int:
         match self.reducer:
@@ -96,7 +99,7 @@ class AggregationDesc:
     def is_it_template(self) -> bool:
         return self.name.startswith("@")
 
-    def copy(self, inputs: list[str], name: str) -> AggregationDesc:
+    def copy(self, inputs: list[str], name: str, path: str) -> AggregationDesc:
         return AggregationDesc(
             name=name,
             reducer=self.reducer,
@@ -106,4 +109,5 @@ class AggregationDesc:
             time_convertible=self.time_convertible,
             all_inputs_needed=self.all_inputs_needed,
             compute_with_field=self.compute_with_field,
+            path=path,
         )

@@ -1,7 +1,9 @@
 from pathlib import Path
 from typing import Any
 
-from libRunning.core.functions import read
+from libRunning.core.data_reader import DataReader
+from libRunning.core.data_wrapper import DataWrapper, TrainingWrapper
+from libRunning.core.read import read, read_data
 
 folder = Path(__file__).parent.resolve()
 
@@ -56,3 +58,23 @@ def test_read_training_with_interval() -> None:
     assert intervals["values"] == [156, 144, 145]
     assert intervals["type"] == 500
     assert list(root["sections"].keys()) == ["0.km", "1.km", "2.km", "3.km", "4.km", "09.km", "010.km"]
+
+def test_read_v2_format() -> None:
+    data: dict[str, Any] = {"trainings": {}}
+    data: dict[str, Any] = read_data(data, ["./tests/data/tich.json"])
+    reader = DataReader(data)
+    assert reader.get_trainings() == ["2026-02-14", "2026-03-03"]
+    date = "2026-02-14"
+    sections = [f"{idx}.km" for idx in range(1, 12)]
+    assert reader.get_paths(date) == ["time", "tf", "tf-level"]
+    assert reader.get_sections(date, "time") == sections
+    assert reader.get_section_node(date, "time", "1.km")["value"] == 270
+    assert reader.get_section_node(date, "time", "11.km")["value"] == 420
+    assert reader.get_sections(date, "tf") == sections
+    assert reader.get_section_node(date, "tf", "1.km")["value"] == 100
+    assert reader.get_section_node(date, "tf", "11.km")["value"] == 150
+    assert reader.get_note(date) == "mokry snih"
+    assert reader.get_aggregations(date, "time") == []
+    assert reader.get_aggregations(date,"tf") == []
+    assert reader.get_aggregation_node(date, "time", "total") == {}
+    assert reader.get_sections(date, "tf-level") == ["L1", "L2", "L3", "L4", "L5"]

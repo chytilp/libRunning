@@ -4,6 +4,8 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any
 
+from libRunning.model.aggregation_desc import SortDefinition
+
 
 @dataclass
 class RouteModel:
@@ -32,23 +34,88 @@ class SectionModel:
     grade: int
     lost: int
     time_convertible: bool
-    less_is_best: bool = True
+    sort_def: str
 
     @staticmethod
     def from_dict(name: str, data: dict[str, Any]) -> SectionModel:
+        if "sort_def" in data:
+            sort_def = data.pop("sort_def")
+        else:
+            raise ValueError(f"sort_def is missing, name: {name}, data: {data}")
         return SectionModel(
             name=name,
+            sort_def=sort_def.value,
             **data
         )
+
+
+@dataclass
+class SectionModelV2:
+    name: str
+    order: int
+    grade: int
+    lost: int
+    time_convertible: bool
+    sort_def: SortDefinition
+    value: int | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        d = {
+            "order": self.order,
+            "grade": self.grade,
+            "lost": self.lost,
+            "time_convertible": self.time_convertible,
+            "sort_def": self.sort_def,
+        }
+        if self.value is not None:
+            d["value"] = self.value
+        return d
+
+    @staticmethod
+    def empty(name: str, time_convertible: bool) -> SectionModelV2:
+        return SectionModelV2(
+            name=name,
+            value=0,
+            time_convertible=time_convertible,
+            sort_def=SortDefinition.DO_NOT_SORT,
+            grade=-1,
+            lost=-1,
+            order=-1,
+        )
+
+    @staticmethod
+    def from_dict(data: dict[str, Any]) -> SectionModelV2:
+        obj = SectionModelV2(
+            name="",
+            order=data["order"],
+            grade=data["grade"],
+            lost=data["lost"],
+            time_convertible=data["time_convertible"],
+            sort_def=data["sort_def"],
+        )
+        if "value" in data:
+            obj.value = data["value"]
+        return obj
 
 
 @dataclass
 class TrainingModel:
     date: str
     note: str | None
-    sections: list[SectionModel]
-    aggregations: list[SectionModel]
+    sections: dict[str, list[SectionModel]]
+    aggregations: dict[str, list[SectionModel]]
 
+    def get_section_paths(self) -> list[str]:
+        return list(self.sections.keys())
+
+    def get_aggregation_paths(self) -> list[str]:
+        return list(self.aggregations.keys())
+
+    def get_path_sections(self, path: str) -> list[str]:
+        return [sec.name for sec in self.sections[path]]
+
+    def get_path_aggregations(self, path: str) -> list[str]:
+        return [agg.name for agg in self.aggregations[path]]
 
 @dataclass
 class SectionsModel:
