@@ -1,13 +1,18 @@
+import copy
 from typing import Any
 
-data: dict[str, Any] = {
-    "section_grades": {},
-    "aggregation_grades": {},
-    "trainings": {},
-}
+def create_clean_data() -> dict[str, Any]:
+    _data: dict[str, Any] = {
+        "section_grades": {},
+        "aggregation_grades": {},
+        "trainings": {},
+    }
+    data = copy.deepcopy(_data)
+    return data
 
 
 def get(data_: dict[str, Any], path: list[Any]) -> Any:
+    data = create_clean_data()
     path_1 = path[0]
     if path_1 not in data.keys():
         raise ValueError(f"{path_1} not in data")

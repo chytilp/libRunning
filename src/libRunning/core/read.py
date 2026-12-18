@@ -10,7 +10,7 @@ from libRunning.core.auxiliary import (
     parse_date,
     try_parse_date,
 )
-from libRunning.core.data_module import data as original_data
+from libRunning.core.data_module import create_clean_data
 
 from libRunning.utils.time import to_sec
 
@@ -111,7 +111,7 @@ def filter_(data: dict[str, Any], from_: str = "", to_: str = "") -> dict[str, A
     date_to = datetime(now.year, now.month, now.day)
     if to_:
         date_to = datetime.strptime(to_, "%Y-%m-%d")
-    new_data = deepcopy(original_data)
+    new_data = create_clean_data()
     for date_key, values in data["trainings"].items():
         dt = datetime.strptime(date_key, "%Y-%m-%d")
         if date_from <= dt < date_to:

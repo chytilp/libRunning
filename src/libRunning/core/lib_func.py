@@ -8,7 +8,7 @@ from libRunning.core.index import read_index_routes, read_index_v4
 from libRunning.core.read import read_data
 from libRunning.model.printing import RouteModel, DashboardModel, GradeModel, SectionsModel, CompareModel, TrainingModel, SectionModel, \
     CellIdentModel
-from libRunning.core.data_module import data as base_data
+from libRunning.core.data_module import create_clean_data
 
 
 def get_routes() -> list[RouteModel]:
@@ -29,7 +29,7 @@ def get_dates(route: RouteModel) -> list[str]:
     # z indexu a dat (jen read)
     config = get_config()
     index = read_index_v4(config.get_index_file_path(), route=route)
-    data: dict[str, Any] = read_data(base_data, index.files)
+    data: dict[str, Any] = read_data(create_clean_data(), index.files)
     return DataReader(data).get_trainings()
 
 
@@ -80,7 +80,7 @@ def _convert_grades(grades: dict[int, tuple[Decimal, Decimal]]) -> list[GradeMod
 def get_aggregation_grades(route: RouteModel, path: str, aggregation: str) -> list[GradeModel]:
     config = get_config()
     index = read_index_v4(config.get_index_file_path(), route=route)
-    new_data = read_data(base_data, index.files)
+    new_data = read_data(create_clean_data(), index.files)
     new_data = prepare_sections(new_data, index)
     new_data = prepare_aggregations(new_data, index)
     reader = DataReader(new_data)
@@ -91,7 +91,7 @@ def get_aggregation_grades(route: RouteModel, path: str, aggregation: str) -> li
 def get_section_grades(route: RouteModel, path: str, section: str) -> list[GradeModel]:
     config = get_config()
     index = read_index_v4(config.get_index_file_path(), route=route)
-    new_data = read_data(base_data, index.files)
+    new_data = read_data(create_clean_data(), index.files)
     new_data = prepare_sections(new_data, index)
     reader = DataReader(new_data)
     grades: dict[int, tuple[Decimal, Decimal]] = reader.get_section_grades(path, section)
@@ -101,7 +101,7 @@ def get_section_grades(route: RouteModel, path: str, section: str) -> list[Grade
 def get_section(route: RouteModel, section: str, mark_date: str) -> dict[str, SectionsModel]:
     config = get_config()
     index = read_index_v4(config.get_index_file_path(), route=route)
-    new_data = read_data(base_data, index.files)
+    new_data = read_data(create_clean_data(), index.files)
     new_data = prepare_sections(new_data, index)
     reader = DataReader(new_data)
     paths = reader.get_section_paths(section)
@@ -119,7 +119,7 @@ def get_section(route: RouteModel, section: str, mark_date: str) -> dict[str, Se
 def get_aggregation(route: RouteModel, aggregation: str, mark_date: str) -> dict[str, SectionsModel]:
     config = get_config()
     index = read_index_v4(config.get_index_file_path(), route=route)
-    new_data = read_data(base_data, index.files)
+    new_data = read_data(create_clean_data(), index.files)
     new_data = prepare_sections(new_data, index)
     new_data = prepare_aggregations(new_data, index)
     reader = DataReader(new_data)
@@ -147,13 +147,15 @@ def get_dashboard(route: RouteModel, path: str, sections: list[str] | None = Non
                   aggregations: list[str] | None = None) -> DashboardModel:
     config = get_config()
     index = read_index_v4(config.get_index_file_path(), route=route)
-    new_data = read_data(base_data, index.files)
+    new_data = read_data(create_clean_data(), index.files)
     new_data = prepare_sections(new_data, index)
     new_data = prepare_aggregations(new_data, index)
     reader = DataReader(new_data)
     # --
     sections_data: dict[tuple[str, str], dict[str, Any]] = reader.get_path_sections_data(path)
+    print(f"sections_data: {sections_data.keys()}")
     aggregations_data: dict[tuple[str, str], dict[str, Any]] = reader.get_path_aggregations_data(path)
+    print(f"aggregations_data: {aggregations_data.keys()}")
     all_sections: list[str] = reader.get_path_sections(path)
     all_aggregations: list[str] = reader.get_path_aggregations(path)
 
@@ -197,7 +199,7 @@ def _get_training_data(data: dict[str, Any], date: str) -> TrainingModel:
 def get_compare(route: RouteModel, date_1: str, date_2: str) -> CompareModel:
     config = get_config()
     index = read_index_v4(config.get_index_file_path(), route=route)
-    new_data = read_data(base_data, index.files)
+    new_data = read_data(create_clean_data(), index.files)
     new_data = prepare_sections(new_data, index)
     new_data = prepare_aggregations(new_data, index)
     date1_obj: TrainingModel = _get_training_data(data=new_data, date=date_1)
@@ -211,7 +213,7 @@ def get_compare(route: RouteModel, date_1: str, date_2: str) -> CompareModel:
 def get_date(route: RouteModel, date: str) -> TrainingModel:
     config = get_config()
     index = read_index_v4(config.get_index_file_path(), route=route)
-    new_data = read_data(base_data, index.files)
+    new_data = read_data(create_clean_data(), index.files)
     new_data = prepare_sections(new_data, index)
     new_data = prepare_aggregations(new_data, index)
 

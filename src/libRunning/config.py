@@ -7,19 +7,16 @@ from pathlib import Path
 import toml
 
 _config: Config | None = None
-_config_file: str = "./config.toml"
 
-
-def set_config_file(file: str) -> None:
-    global _config_file
-    _config_file = file
-
-
-def get_config() -> Config:
+def set_config(config_file: str) -> None:
     global _config
-    global _config_file
+    _config = Config.load(config_file)
+
+
+def get_config(config_file: str = "./config.toml") -> Config:
+    global _config
     if _config is None:
-        _config = Config.load()
+        _config = Config.load(config_file)
     return _config
 
 
@@ -30,9 +27,8 @@ class Config:
     defaultType: str
 
     @staticmethod
-    def load() -> Config:
-        global _config_file
-        path = Path(Path(__file__).parent, Path(_config_file)).resolve()
+    def load(config_file: str) -> Config:
+        path = Path(Path(__file__).parent, Path(config_file)).resolve()
         config_data = toml.load(path)
         return Config(**config_data)
 

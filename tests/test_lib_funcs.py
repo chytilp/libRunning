@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-from libRunning.config import set_config_file
+from libRunning.config import set_config
 from libRunning.model.printing import (
     CellIdentModel,
     CompareModel,
@@ -32,7 +32,7 @@ from libRunning.model.aggregation_desc import SortDefinition
 def _prepare_config(config_rel_path: str) -> None:
     folder = os.path.dirname(os.path.realpath(__file__))
     new_config_file = str(Path(folder, config_rel_path))
-    set_config_file(new_config_file)
+    set_config(new_config_file)
 
 
 def test_get_routes() -> None:
