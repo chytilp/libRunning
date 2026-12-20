@@ -228,3 +228,40 @@ def test_get_route_paths() -> None:
     _prepare_config("data/config.toml")
     paths: list[str] = get_route_paths(RouteModel(name="tich", description=""))
     assert paths == ["time", "tf", "tf-level"]
+
+
+def test_get_dashboard_more_routes_index() -> None:
+    _prepare_config("data/config3.toml")
+    all_sections = ["1.km", "2.km", "3.km", "4.km", "5.km", "6.km", "7.km", "8.km", "9.km", "10.km", "11.km"]
+    result: DashboardModel = get_dashboard(RouteModel(name="tich", description=""), path="time",
+                                           sections=all_sections,
+                                           aggregations=["ten"])
+    assert result.sections == all_sections
+    assert result.aggregations == ["ten"]
+    assert len(list(result.data.keys())) == 25
+    all_sections = ["1.km", "2.km", "3.km", "4.km", "5.km", "6.km", "7.km", "8.km", "9.km", "10.km"]
+    result2: DashboardModel = get_dashboard(RouteModel(name="prok", description=""), path="time",
+                                            sections=all_sections,
+                                            aggregations=["total"])
+    assert result2.sections == all_sections
+    assert result2.aggregations == ["total"]
+    assert len(list(result2.data.keys())) == 17
+    assert sorted(list(result2.data.keys())) == sorted([
+        CellIdentModel("2026-07-07", "1.km", True),
+        CellIdentModel("2026-07-07", "2.km", True),
+        CellIdentModel("2026-07-07", "3.km", True),
+        CellIdentModel("2026-07-07", "4.km", True),
+        CellIdentModel("2026-07-07", "5.km", True),
+        CellIdentModel("2026-07-07", "6.km", True),
+        CellIdentModel("2026-08-08", "1.km", True),
+        CellIdentModel("2026-08-08", "2.km", True),
+        CellIdentModel("2026-08-08", "3.km", True),
+        CellIdentModel("2026-08-08", "4.km", True),
+        CellIdentModel("2026-08-08", "5.km", True),
+        CellIdentModel("2026-08-08", "6.km", True),
+        CellIdentModel("2026-08-08", "7.km", True),
+        CellIdentModel("2026-08-08", "8.km", True),
+        CellIdentModel("2026-08-08", "9.km", True),
+        CellIdentModel("2026-08-08", "10.km", True),
+        CellIdentModel("2026-08-08", "total", False),
+    ])
