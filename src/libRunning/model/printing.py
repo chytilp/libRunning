@@ -122,6 +122,7 @@ class TrainingModel:
     def get_path_aggregations(self, path: str) -> list[str]:
         return [agg.name for agg in self.aggregations[path]]
 
+
 @dataclass
 class SectionsModel:
     # various dates(trainings) , same section

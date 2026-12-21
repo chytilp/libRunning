@@ -112,6 +112,13 @@ def test_get_section() -> None:
         "2026-02-14", "2026-03-03"
     ]
 
+
+def test_get_section_missing_in_any_training() -> None:
+    _prepare_config("data/config3.toml")
+    result: dict[str, SectionsModel] = get_section(RouteModel(name="prok", description=""), "10.km", mark_date="")
+    assert sorted(list(result.keys())) == sorted(["tf", "time"])
+
+
 def test_get_sections() -> None:
     _prepare_config("data/config.toml")
     result: dict[str, list[str]] = get_sections(RouteModel(name="tich", description=""))
@@ -119,6 +126,7 @@ def test_get_sections() -> None:
     assert result["time"] == ["1.km", "2.km", "3.km", "4.km", "5.km", "6.km", "7.km", "8.km", "9.km", "10.km", "11.km"]
     assert result["tf"] == ["1.km", "2.km", "3.km", "4.km", "5.km", "6.km", "7.km", "8.km", "9.km", "10.km", "11.km"]
     assert result["tf-level"] == ["L1", "L2", "L3", "L4", "L5"]
+
 
 def test_get_aggregations() -> None:
     _prepare_config("data/config.toml")
