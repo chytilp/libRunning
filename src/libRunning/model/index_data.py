@@ -88,6 +88,7 @@ class PathProperties:
 class IndexDataV2:
     route: str
     files: list[str]
+    skip_sections: list[str] = field(default_factory=list)
     # | path specific values
     # V
     path_properties: dict[str, PathProperties] = field(default_factory=dict)

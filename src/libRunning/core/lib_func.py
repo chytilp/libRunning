@@ -6,6 +6,7 @@ from libRunning.config import get_config
 from libRunning.core.functions import prepare_sections, prepare_aggregations
 from libRunning.core.index import read_index_routes, read_index_v4
 from libRunning.core.read import read_data
+from libRunning.model.index_data import IndexDataV2
 from libRunning.model.printing import RouteModel, DashboardModel, GradeModel, SectionsModel, CompareModel, TrainingModel, SectionModel, \
     CellIdentModel
 from libRunning.core.data_module import create_clean_data
@@ -176,7 +177,7 @@ def get_dashboard(route: RouteModel, path: str, sections: list[str] | None = Non
             output_data[ident] = SectionModel.from_dict(section, value)
     return DashboardModel(data=output_data, sections=sections, aggregations=aggregations)
 
-def _get_training_data(data: dict[str, Any], date: str) -> TrainingModel:
+def _get_training_data(data: dict[str, Any], date: str, index: IndexDataV2) -> TrainingModel:
     reader = DataReader(data)
     sections: dict[str, list[SectionModel]] = {}
     aggregations: dict[str, list[SectionModel]] = {}
@@ -184,7 +185,8 @@ def _get_training_data(data: dict[str, Any], date: str) -> TrainingModel:
         section_dict = reader.get_training_path_sections(date, path)
         sections_ = []
         for name, value in section_dict.items():
-            sections_.append(SectionModel.from_dict(name, value))
+            if name not in index.skip_sections:
+                sections_.append(SectionModel.from_dict(name, value))
         sections[path] = sections_
         aggregations_dict = reader.get_training_path_aggregations(date, path)
         aggregations_ = []
@@ -202,8 +204,8 @@ def get_compare(route: RouteModel, date_1: str, date_2: str) -> CompareModel:
     new_data = read_data(create_clean_data(), index.files)
     new_data = prepare_sections(new_data, index)
     new_data = prepare_aggregations(new_data, index)
-    date1_obj: TrainingModel = _get_training_data(data=new_data, date=date_1)
-    date2_obj: TrainingModel = _get_training_data(data=new_data, date=date_2)
+    date1_obj: TrainingModel = _get_training_data(data=new_data, date=date_1, index=index)
+    date2_obj: TrainingModel = _get_training_data(data=new_data, date=date_2, index=index)
     return CompareModel(
         data_1=date1_obj,
         data_2=date2_obj,
@@ -217,4 +219,4 @@ def get_date(route: RouteModel, date: str) -> TrainingModel:
     new_data = prepare_sections(new_data, index)
     new_data = prepare_aggregations(new_data, index)
 
-    return _get_training_data(data=new_data, date=date)
+    return _get_training_data(data=new_data, date=date, index=index)

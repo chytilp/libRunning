@@ -152,6 +152,8 @@ def read_index_v4(index_file: Path, route: RouteModel) -> IndexDataV2:
     )
     # paths
     paths: list[str] = routes_root[route.name]["paths"]
+    if "skip_sections" in routes_root[route.name]:
+        index.skip_sections = routes_root[route.name]["skip_sections"]
     for path in paths:
         props = PathProperties(path=path)
         # sections

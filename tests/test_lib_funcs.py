@@ -81,6 +81,23 @@ def test_get_date() -> None:
         training.aggregations["time"])
 
 
+def test_get_date_extra_kms() -> None:
+    _prepare_config("data/config3.toml")
+    training: TrainingModel = get_date(RouteModel(name="prok", description=""), "2026-08-08")
+    assert training.date == "2026-08-08"
+    assert len(training.sections["time"]) == 10
+    assert_contains_sections(
+        ["1.km", "2.km", "3.km", "4.km", "5.km", "6.km", "7.km", "8.km", "9.km", "10.km"],
+        training.sections["time"])
+    assert len(training.sections["tf"]) == 10
+    assert_contains_sections(
+        ["1.km", "2.km", "3.km", "4.km", "5.km", "6.km", "7.km", "8.km", "9.km", "10.km"],
+        training.sections["tf"])
+    assert len(training.aggregations["time"]) == 1
+    assert_contains_sections(
+        ["total"],
+        training.aggregations["time"])
+
 
 def test_get_section() -> None:
     _prepare_config("data/config.toml")

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any
@@ -40,11 +41,15 @@ class SectionModel:
     def from_dict(name: str, data: dict[str, Any]) -> SectionModel:
         if "sort_def" in data:
             sort_def = data.pop("sort_def")
+            time_convertible = data.pop("time_convertible")
         else:
+            logging.warning(f"sort_def is missing, name: {name}, data: {data}")
             raise ValueError(f"sort_def is missing, name: {name}, data: {data}")
+
         return SectionModel(
             name=name,
             sort_def=sort_def.value,
+            time_convertible=time_convertible,
             **data
         )
 
