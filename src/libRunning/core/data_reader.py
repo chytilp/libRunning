@@ -60,7 +60,8 @@ class DataReader:
     def get_aggregation_trainings(self, path: str, aggregation: str) -> dict[str, dict]:
         output = {}
         for training in self.data["trainings"]:
-            output[training] = self.data["trainings"][training][path]["aggregations"][aggregation]
+            if aggregation in self.data["trainings"][training][path]["aggregations"]:
+                output[training] = self.data["trainings"][training][path]["aggregations"][aggregation]
         return output
 
     def get_section_paths(self, section: str) -> list[str]:

@@ -6,7 +6,7 @@ from libRunning.config import get_config
 from libRunning.core.functions import prepare_sections, prepare_aggregations
 from libRunning.core.index import read_index_routes, read_index_v4
 from libRunning.core.read import read_data
-from libRunning.model.index_data import IndexDataV2
+from libRunning.model.index_data import IndexDataV2, ItemDesc
 from libRunning.model.printing import RouteModel, DashboardModel, GradeModel, SectionsModel, CompareModel, TrainingModel, SectionModel, \
     CellIdentModel
 from libRunning.core.data_module import create_clean_data
@@ -71,32 +71,34 @@ def get_aggregations(route: RouteModel) -> dict[str, list[str]]:
     return output
 
 
-def _convert_grades(grades: dict[int, tuple[Decimal, Decimal]]) -> list[GradeModel]:
+def _convert_grades(grades: dict[int, tuple[Decimal, Decimal]], time_convertible: bool) -> list[GradeModel]:
     output = []
     for grade, grade_values in grades.items():
-        g = GradeModel(grade=grade, from_=grade_values[0], to_=grade_values[1])
+        g = GradeModel(grade=grade, from_=grade_values[0], to_=grade_values[1], time_convertible=time_convertible)
         output.append(g)
     return output
 
 def get_aggregation_grades(route: RouteModel, path: str, aggregation: str) -> list[GradeModel]:
     config = get_config()
     index = read_index_v4(config.get_index_file_path(), route=route)
+    agg_prop: ItemDesc = index.get_path_props(path).get_aggregation_props(aggregation)
     new_data = read_data(create_clean_data(), index.files)
     new_data = prepare_sections(new_data, index)
     new_data = prepare_aggregations(new_data, index)
     reader = DataReader(new_data)
     grades: dict[int, tuple[Decimal, Decimal]] = reader.get_aggregation_grades(path, aggregation)
-    return _convert_grades(grades)
+    return _convert_grades(grades, agg_prop.time_convertible)
 
 
 def get_section_grades(route: RouteModel, path: str, section: str) -> list[GradeModel]:
     config = get_config()
     index = read_index_v4(config.get_index_file_path(), route=route)
+    section_prop: ItemDesc = index.get_path_props(path).get_section_props(section)
     new_data = read_data(create_clean_data(), index.files)
     new_data = prepare_sections(new_data, index)
     reader = DataReader(new_data)
     grades: dict[int, tuple[Decimal, Decimal]] = reader.get_section_grades(path, section)
-    return _convert_grades(grades)
+    return _convert_grades(grades, section_prop.time_convertible)
 
 
 def get_section(route: RouteModel, section: str, mark_date: str) -> dict[str, SectionsModel]:

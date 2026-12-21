@@ -150,11 +150,23 @@ def test_get_aggregation() -> None:
         name='ten', value=3991, order=2, grade=5, lost=541, time_convertible=True,
         sort_def=SortDefinition.LESS_IS_BEST)
 
+def test_get_aggregation_missing_in_any_training() -> None:
+    _prepare_config("data/config3.toml")
+    result: dict[str, SectionsModel] = get_aggregation(RouteModel(name="prok", description=""), "total", mark_date="")
+    assert sorted(list(result.keys())) == sorted(["time"])
+
 
 def test_get_section_grades() -> None:
     _prepare_config("data/config.toml")
     result: list[GradeModel] = get_section_grades(RouteModel(name="tich", description=""), "time", "1.km")
     assert len(result) == 5
+
+def test_get_section_grades_not_time_convertible() -> None:
+    _prepare_config("data/config.toml")
+    result: list[GradeModel] = get_section_grades(RouteModel(name="tich", description=""), "tf", "1.km")
+    assert len(result) == 5
+    for idx in range(5):
+        assert result[idx].time_convertible is False
 
 
 def test_get_aggregation_grades() -> None:
