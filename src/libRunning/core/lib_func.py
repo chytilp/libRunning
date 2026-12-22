@@ -156,9 +156,7 @@ def get_dashboard(route: RouteModel, path: str, sections: list[str] | None = Non
     reader = DataReader(new_data)
     # --
     sections_data: dict[tuple[str, str], dict[str, Any]] = reader.get_path_sections_data(path)
-    print(f"sections_data: {sections_data.keys()}")
     aggregations_data: dict[tuple[str, str], dict[str, Any]] = reader.get_path_aggregations_data(path)
-    print(f"aggregations_data: {aggregations_data.keys()}")
     all_sections: list[str] = reader.get_path_sections(path)
     all_aggregations: list[str] = reader.get_path_aggregations(path)
 
